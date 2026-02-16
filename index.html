@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIO-FORENSICS - CLASSIFIED TERMINAL</title>
+  
+  <!-- CDNs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --tech-green: #00ff41;
+      --tech-cyan: #00f2ff;
+      --tech-amber: #ffb300;
+      --deep-obsidian: #010c06;
+      --ui-border: rgba(0, 255, 65, 0.25);
+      --glass-bg: rgba(2, 20, 10, 0.85);
+    }
+
+    body { 
+      font-family: 'JetBrains Mono', monospace; 
+      background-color: var(--deep-obsidian); 
+      color: var(--tech-green); 
+      margin: 0; 
+      overflow: hidden;
+      text-transform: uppercase;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    .fui-header { font-family: 'Orbitron', sans-serif; }
+    
+    /* Global Digital Noise Texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+      opacity: 0.05;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* CRT Scanline & Grain Overlay */
+    body::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), 
+        linear-gradient(90deg, rgba(0, 255, 65, 0.02), rgba(0, 0, 0, 0), rgba(0, 255, 65, 0.02));
+      z-index: 10000;
+      background-size: 100% 4px, 10px 100%;
+      pointer-events: none;
+    }
+
+    /* Ambient Space Background */
+    .space-bg {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #052615 0%, #010c06 100%);
+      z-index: -10;
+    }
+
+    /* Animated Grid with Perspective */
+    .bg-grid {
+      position: fixed;
+      inset: -50%;
+      background-image: 
+        linear-gradient(var(--ui-border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--ui-border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      transform: perspective(500px) rotateX(60deg);
+      z-index: -5;
+      opacity: 0.15;
+      animation: grid-move 20s linear infinite;
+    }
+
+    @keyframes grid-move {
+      from { background-position: 0 0; }
+      to { background-position: 0 100%; }
+    }
+
+    /* High-End Panel Styling */
+    .fui-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--ui-border);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 255, 65, 0.05);
+      position: relative;
+    }
+
+    .fui-panel-glow {
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+    }
+
+    /* Corner Bracket Enhancements */
+    .bracket {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--tech-green);
+      opacity: 0.6;
+      transition: all 0.4s ease;
+    }
+    .top-left { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+    .top-right { top: -4px; right: -4px; border-left: 0; border-bottom: 0; }
+    .bottom-left { bottom: -4px; left: -4px; border-right: 0; border-top: 0; }
+    .bottom-right { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+
+    /* Decryption Core Visualization - Scaled to fit */
+    .core-rings {
+      width: 260px;
+      height: 260px;
+      position: relative;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--ui-border);
+      border-radius: 50%;
+      transform-style: preserve-3d;
+    }
+    .ring-1 { animation: rotate-core 8s linear infinite; border-width: 2px; border-top-color: var(--tech-green); }
+    .ring-2 { animation: rotate-core-reverse 12s linear infinite; border-width: 1px; border-left-color: var(--tech-cyan); transform: rotateX(45deg); }
+    .ring-3 { animation: rotate-core 15s linear infinite; border-width: 1px; border-right-color: var(--tech-amber); transform: rotateY(45deg); }
+
+    @keyframes rotate-core {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes rotate-core-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    /* Forensic Image Effect */
+    .subject-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #000;
+    }
+    .subject-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0, 255, 65, 0.05) 2px);
+      pointer-events: none;
+    }
+
+    .decryption-glitch {
+      animation: text-glitch 0.1s infinite step-end;
+    }
+
+    @keyframes text-glitch {
+      0% { text-shadow: 2px 0 red, -2px 0 blue; }
+      25% { text-shadow: -2px 0 red, 2px 0 blue; }
+      50% { text-shadow: 2px -2px red, -2px 2px blue; }
+      75% { text-shadow: -2px 2px red, 2px -2px blue; }
+      100% { text-shadow: 2px 0 red, -2px 0 blue; }
+    }
+
+    .status-badge {
+      padding: 2px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+      letter-spacing: 2px;
+    }
+
+    /* Realistic Radar Sweep */
+    .radar-beam {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 130px;
+      height: 130px;
+      background: conic-gradient(from 0deg, transparent 70%, var(--tech-green) 100%);
+      transform-origin: 0 0;
+      animation: sweep 3s linear infinite;
+      border-radius: 50%;
+      opacity: 0.3;
+    }
+
+    @keyframes sweep {
+      from { transform: rotate(0deg) translate(-50%, -50%); }
+      to { transform: rotate(360deg) translate(-50%, -50%); }
+    }
+
+    .progress-bar-glow {
+      box-shadow: 0 0 15px var(--tech-green);
+    }
+    
+    .custom-scroll::-webkit-scrollbar { width: 3px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0, 255, 65, 0.2); border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="space-bg"></div>
+  <div class="bg-grid"></div>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+    const MAX_EVIDENCE = 2; 
+
+    const CLUES = [
+      { id: 1, label: "FINGERPRINT_SCAN", detail: "ID: 771-A9", info: "LATTICE_MATCH_CONFIRMED" },
+      { id: 2, label: "DNA_SEQUENCING", detail: "STRAND: ALPHA-9", info: "99.8%_ORIGIN_CERTAINTY" },
+      { id: 3, label: "RETINA_ENCODING", detail: "PUPIL_MAP: V2", info: "NEURAL_LINK_ESTABLISHED" },
+      { id: 4, label: "HEART_SIGNATURE", detail: "BPM_LOG: 72", info: "VITAL_SYNC_ACTIVE" }
+    ];
+
+    const App = () => {
+      const [serverIp, setServerIp] = useState('10.200.59.132');
+      const [logs, setLogs] = useState([]);
+      const [pressedCount, setPressedCount] = useState(0);
+      const [isAnalyzing, setIsAnalyzing] = useState(false);
+      const [analysisProgress, setAnalysisProgress] = useState(0);
+      const [isActuallyComplete, setIsActuallyComplete] = useState(false);
+      const [isOffline, setIsOffline] = useState(false);
+      const [randomChars, setRandomChars] = useState('');
+      
+      const analysisTriggered = useRef(false);
+
+      const progressPercent = useMemo(() => Math.min((pressedCount / MAX_EVIDENCE) * 100, 100), [pressedCount]);
+
+      // Password decryption effect
+      useEffect(() => {
+        if (isActuallyComplete) {
+          const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+          const interval = setInterval(() => {
+            let str = "";
+            for(let i=0; i<4; i++) str += chars[Math.floor(Math.random() * chars.length)];
+            setRandomChars(str);
+          }, 50);
+          setTimeout(() => clearInterval(interval), 2000);
+          return () => clearInterval(interval);
+        }
+      }, [isActuallyComplete]);
+
+      useEffect(() => {
+        if (pressedCount >= MAX_EVIDENCE && !isActuallyComplete && !analysisTriggered.current) {
+          analysisTriggered.current = true;
+          setIsAnalyzing(true);
+          
+          let prog = 0;
+          const timer = setInterval(() => {
+            prog += 0.8;
+            if (prog >= 100) {
+              clearInterval(timer);
+              setAnalysisProgress(100);
+              setTimeout(() => {
+                setIsAnalyzing(false);
+                setIsActuallyComplete(true);
+              }, 1500);
+            } else {
+              setAnalysisProgress(prog);
+            }
+          }, 30);
+          return () => clearInterval(timer);
+        }
+      }, [pressedCount, isActuallyComplete]);
+
+      const fetchStatus = useCallback(async () => {
+        if (isAnalyzing || isActuallyComplete) return;
+
+        try {
+          const response = await fetch(`http://${serverIp}:5000/status`, {
+            method: 'GET',
+            mode: 'cors',
+          });
+          
+          if (!response.ok) throw new Error('OFFLINE');
+          const data = await response.json();
+          
+          if (data.pressed_count !== pressedCount) {
+             setLogs(prev => [{
+                timestamp: Date.now(),
+                source: 'KERNEL',
+                action: `PKT_RECV: MOD_${data.pressed_count}`
+              }, ...prev].slice(0, 25));
+          }
+
+          setPressedCount(data.pressed_count || 0);
+          setIsOffline(false);
+        } catch (err) {
+          setIsOffline(true);
+        }
+      }, [serverIp, pressedCount, isAnalyzing, isActuallyComplete]);
+
+      useEffect(() => {
+        const interval = setInterval(fetchStatus, 1000);
+        return () => clearInterval(interval);
+      }, [fetchStatus]);
+
+      return (
+        <div className={`h-screen flex flex-col p-6 gap-6 transition-all duration-1000 ${isActuallyComplete ? 'is-solved' : ''}`}>
+          
+          {/* Decryption Sequence Modal */}
+          {isAnalyzing && (
+            <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center p-12">
+               <div className="absolute inset-0 opacity-10 bg-[radial-gradient(var(--tech-green)_1px,transparent_0)] bg-[length:30px_30px]"></div>
+               <div className="w-full max-w-4xl space-y-12 relative">
+                 <div className="text-center space-y-4">
+                    <h2 className="fui-header text-6xl md:text-8xl font-black text-white tracking-tight drop-shadow-[0_0_20px_var(--tech-green)]">
+                      DECRYPTING...
+                    </h2>
+                    <div className="flex items-center gap-4 justify-center">
+                       <span className="status-badge text-green-500">PHASE_04</span>
+                       <span className="status-badge text-cyan-500">BUFFER_OVERFLOW_BYPASS</span>
+                    </div>
+                 </div>
+
+                 <div className="space-y-4">
+                    <div className="flex justify-between text-xs font-black tracking-[0.5em] opacity-40">
+                      <span>PACKET_SEQUENCING</span>
+                      <span>{Math.round(analysisProgress)}%</span>
+                    </div>
+                    <div className="h-4 border border-white/20 p-0.5 bg-black">
+                      <div className="h-full bg-white progress-bar-glow" style={{ width: `${analysisProgress}%` }}></div>
+                    </div>
+                 </div>
+
+                 <div className="grid grid-cols-4 gap-4 text-[10px] opacity-20 font-bold overflow-hidden h-10">
+                    {[...Array(20)].map((_, i) => (
+                      <div key={i}>0x{Math.floor(Math.random() * 99999).toString(16).toUpperCase()}</div>
+                    ))}
+                 </div>
+               </div>
+            </div>
+          )}
+
+          {/* Top Navigation HUD */}
+          <header className="flex justify-between items-center h-16 border-b-2 border-green-500/20 px-4 glass-morphism fui-panel-glow shrink-0">
+             <div className="flex items-center gap-10">
+                <div className="flex flex-col">
+                   <h1 className="fui-header text-2xl md:text-3xl font-black tracking-widest text-white leading-none">
+                     {isActuallyComplete ? 'SEC_ACCESS_LEVEL_5' : 'FORENSIC_HUD_V4'}
+                   </h1>
+                   <div className="flex gap-4 text-[9px] font-bold mt-1.5 text-green-500/60">
+                     <span className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500"></div> TRACE: BFH-CORE-01</span>
+                     <span className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500"></div> SESSION: {isActuallyComplete ? 'ADMIN' : 'GUEST_RESTRICTED'}</span>
+                   </div>
+                </div>
+             </div>
+
+             <div className="flex items-center gap-8">
+                <div className={`fui-panel px-4 py-2 border border-green-500/30 flex items-center gap-4 ${isOffline ? 'border-red-500 text-red-500 shadow-[0_0_20px_rgba(239,68,68,0.2)]' : ''}`}>
+                   <div className="flex flex-col">
+                      <span className="text-[8px] font-black opacity-40">UPLINK_NODE</span>
+                      <input 
+                        className="bg-transparent outline-none font-bold text-sm tracking-widest w-32"
+                        value={serverIp}
+                        onChange={(e) => setServerIp(e.target.value)}
+                      />
+                   </div>
+                   <div className={`w-2 h-2 rounded-full ${isOffline ? 'bg-red-500 animate-pulse' : 'bg-green-500 animate-ping'}`}></div>
+                </div>
+                
+                <div className="text-right space-y-1">
+                   <div className="text-[9px] font-black text-white/40">SYS_UPTIME</div>
+                   <div className="text-[10px] font-bold font-mono">22:04:15:02</div>
+                </div>
+             </div>
+          </header>
+
+          {/* Main Workspace Layout */}
+          <main className="flex-1 grid grid-cols-12 gap-6 min-h-0">
+            
+            {/* Left Sidebar: Profile & Evidence */}
+            <div className="col-span-3 flex flex-col gap-6">
+              <section className="fui-panel flex-1 flex flex-col p-4">
+                <div className="bracket top-left"></div><div className="bracket top-right"></div>
+                <div className="bracket bottom-left"></div><div className="bracket bottom-right"></div>
+                
+                <div className="flex justify-between items-center text-[9px] font-black opacity-30 mb-4 border-b border-white/10 pb-2">
+                  <span>SUBJECT_ID: 021-X</span>
+                  <span>REF: ALPHA_01</span>
+                </div>
+
+                <div className="subject-frame flex-1 mb-4 relative">
+                   <div className="absolute top-0 left-0 w-full h-1 bg-green-500/50 animate-[scan_4s_linear_infinite]"></div>
+                   {isActuallyComplete ? (
+                     <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=600&fit=crop" className="w-full h-full object-cover filter contrast-125 grayscale" />
+                   ) : (
+                     <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center opacity-20">
+                           <div className="text-5xl font-black mb-2">?</div>
+                           <div className="text-[9px] font-bold tracking-[0.5em]">MISSING_RECON</div>
+                        </div>
+                     </div>
+                   )}
+                </div>
+
+                <div className="space-y-4">
+                   <div className="text-[10px] font-black tracking-widest text-green-500/50 flex items-center gap-2">
+                      <div className="w-1.5 h-3 bg-green-500"></div> EVIDENCE_COLLECTION
+                   </div>
+                   <div className="space-y-2 max-h-40 overflow-y-auto pr-2 custom-scroll">
+                      {CLUES.map(c => {
+                        const matched = pressedCount >= c.id || isActuallyComplete;
+                        return (
+                          <div key={c.id} className={`p-2.5 border transition-all duration-500 ${matched ? 'border-green-500/50 bg-green-500/10' : 'border-white/5 opacity-20'}`}>
+                             <div className="flex justify-between items-start mb-1">
+                                <span className="text-[9px] font-black text-white">{c.label}</span>
+                                {matched && <div className="w-1 h-1 bg-green-500 shadow-[0_0_5px_var(--tech-green)]"></div>}
+                             </div>
+                             <div className="text-[8px] font-bold opacity-40">{matched ? c.info : 'LOCKED'}</div>
+                          </div>
+                        )
+                      })}
+                   </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Central Analysis Hub - Balanced Layout */}
+            <div className="col-span-6 flex flex-col">
+              <section className="fui-panel flex-1 flex flex-col items-center justify-center p-8 overflow-hidden">
+                <div className="bracket top-left scale-150"></div><div className="bracket top-right scale-150"></div>
+                <div className="bracket bottom-left scale-150"></div><div className="bracket bottom-right scale-150"></div>
+
+                <div className="text-center space-y-8 relative z-10 w-full max-w-lg">
+                   <div className="fui-header text-[10px] md:text-xs tracking-[1.5em] opacity-40 font-black">NEURAL_DECRYPTION_MATRIX</div>
+                   
+                   <div className="relative flex items-center justify-center py-4">
+                      <div className="core-rings">
+                         <div className="ring ring-1"></div>
+                         <div className="ring ring-2"></div>
+                         <div className="ring ring-3"></div>
+                         {!isActuallyComplete && <div className="radar-beam"></div>}
+                      </div>
+
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                         {isActuallyComplete ? (
+                           <div className="space-y-2">
+                              <div className="text-6xl md:text-7xl font-black text-white decryption-glitch tracking-tighter leading-none">
+                                {randomChars || "8241"}
+                              </div>
+                              <div className="fui-header text-sm md:text-lg font-bold tracking-[0.5em] text-cyan-400 opacity-80 animate-pulse">
+                                ACCESS_TOKEN_REVEALED
+                              </div>
+                           </div>
+                         ) : (
+                           <div className="space-y-1">
+                              <div className="text-6xl md:text-7xl font-black text-white/90 tracking-tighter leading-none">
+                                {Math.round(progressPercent)}%
+                              </div>
+                              <div className="text-[9px] font-black tracking-[1em] opacity-30">SEQUENCING</div>
+                           </div>
+                         )}
+                      </div>
+                   </div>
+
+                   <div className="w-full space-y-3 px-4">
+                      <div className="flex justify-between text-[10px] font-black tracking-widest">
+                         <span className="opacity-40">SIGNAL_INTEGRITY</span>
+                         <span className="text-white">{Math.round(progressPercent)}%</span>
+                      </div>
+                      <div className="h-3 border border-green-500/30 p-0.5 bg-black/40">
+                         <div className="h-full bg-green-500 progress-bar-glow transition-all duration-700" style={{ width: `${progressPercent}%` }}></div>
+                      </div>
+                      <div className="flex justify-between text-[7px] font-bold opacity-20">
+                         <span>PACKET_TYPE: BIOMETRIC_HED</span>
+                         <span>LATENCY: 12.04MS</span>
+                      </div>
+                   </div>
+                </div>
+
+                {/* Technical Floating UI Elements */}
+                <div className="absolute top-8 left-8 text-[8px] opacity-10 space-y-1 font-bold">
+                   <div>MEMORY_DUMP: 0x4F88</div>
+                   <div>THREADS: 24_STABLE</div>
+                   <div className="w-12 h-0.5 bg-white/20"><div className="w-1/2 h-full bg-white/40"></div></div>
+                </div>
+                <div className="absolute bottom-8 right-8 text-[8px] opacity-10 space-y-1 text-right font-bold">
+                   <div>ENCRYPT: SHA_512</div>
+                   <div>AUTH: CLASS_5</div>
+                   <div className="w-12 h-0.5 bg-white/20 ml-auto"><div className="w-3/4 h-full bg-white/40"></div></div>
+                </div>
+              </section>
+            </div>
+
+            {/* Right Sidebar: Telemetry Logs */}
+            <div className="col-span-3 flex flex-col gap-6">
+              <section className="fui-panel flex-1 flex flex-col p-4 overflow-hidden">
+                <div className="bracket top-left"></div><div className="bracket top-right"></div>
+                <div className="bracket bottom-left"></div><div className="bracket bottom-right"></div>
+
+                <div className="flex justify-between items-center text-[9px] font-black opacity-30 mb-4 border-b border-white/10 pb-2">
+                  <span>TELEMETRY_LOG</span>
+                  <div className="flex gap-1">
+                     <div className="w-1 h-1 bg-green-500 animate-ping"></div>
+                     <div className="w-1 h-1 bg-green-500"></div>
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto space-y-4 pr-2 text-[9px] custom-scroll">
+                   {logs.length === 0 && <div className="text-center py-20 opacity-20 italic">AWAITING_INPUT_SIGNAL...</div>}
+                   {logs.map((log, i) => (
+                     <div key={i} className="group border-l border-green-500/20 pl-3 py-1.5 hover:bg-green-500/5 transition-all">
+                        <div className="opacity-20 text-[7px] font-bold">{new Date(log.timestamp).toLocaleTimeString()}</div>
+                        <div className="font-bold text-white group-hover:text-green-400 transition-colors">{log.action}</div>
+                        <div className="opacity-30 text-[8px] font-mono mt-0.5">HEX: {Math.random().toString(16).slice(2, 8).toUpperCase()}</div>
+                     </div>
+                   ))}
+                   {isActuallyComplete && (
+                     <div className="p-4 border border-white/20 bg-white/5 animate-pulse mt-6">
+                        <div className="text-white font-black tracking-widest text-center text-[10px]">NEXT_PHASE_LOCKED</div>
+                        <div className="text-[8px] opacity-40 text-center mt-1 font-bold uppercase">ROOM_B_NORTH</div>
+                     </div>
+                   )}
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-end">
+                   <div className="space-y-1">
+                      <div className="text-[8px] font-bold opacity-30">KERNEL_RESOURCE</div>
+                      <div className="h-1.5 w-24 bg-white/5 border border-white/10 relative overflow-hidden">
+                         <div className="h-full bg-white/20" style={{ width: '74%' }}></div>
+                      </div>
+                   </div>
+                   <div className="text-[8px] font-black opacity-40">V4.2</div>
+                </div>
+              </section>
+            </div>
+          </main>
+
+          {/* Bottom HUD Status Bar */}
+          <footer className="h-10 border-t-2 border-green-500/20 flex justify-between items-center px-10 glass-morphism fui-panel-glow text-[9px] font-black tracking-[0.2em] shrink-0">
+             <div className="flex gap-12">
+                <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 border border-green-500"></div> LOC: <span className="text-white opacity-90">SECTOR_TH_13.7N</span></span>
+                <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 border border-green-500"></div> LINK: <span className="text-white opacity-90">STABLE_G7</span></span>
+             </div>
+             <div className="flex items-center gap-8">
+                <div className="flex items-center gap-3">
+                   <span className="opacity-40">DIAGNOSTICS:</span>
+                   <div className="flex gap-0.5">
+                      {[...Array(8)].map((_, i) => <div key={i} className={`w-1.5 h-3 ${i < 6 ? 'bg-green-500' : 'bg-green-500/20'}`}></div>)}
+                   </div>
+                </div>
+                <div className="fui-header text-[10px] text-white bg-green-500/20 px-3 py-0.5 border border-green-500/40">
+                  {isActuallyComplete ? 'READY_FOR_EXTRACTION' : 'LISTENING_FOR_PULSE'}
+                </div>
+             </div>
+          </footer>
+
+          <style dangerouslySetInnerHTML={{ __html: `
+            @keyframes scan {
+              0% { top: 0%; opacity: 0.5; }
+              50% { opacity: 0.8; }
+              100% { top: 100%; opacity: 0.5; }
+            }
+          `}} />
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
